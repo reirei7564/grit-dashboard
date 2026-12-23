@@ -25,6 +25,8 @@ os.environ.update({
     "RCON_HOST": "127.0.0.1",
     "RCON_PORT": "1",
     "RCON_PASSWORD": "test-password",
+    "AI_ANALYSIS_ENABLED": "false",
+    "DISCORD_WEBHOOK_URL": "",
     "GRIT_BACKGROUND_TASKS": "false",
     "AUTO_START_SERVER": "false",
     "AUTO_RESTART_ENABLED": "false",

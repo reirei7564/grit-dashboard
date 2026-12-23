@@ -44,7 +44,7 @@ from config import (
     ENABLE_API_DOCS,
 )
 from routers import auth as auth_router
-from routers import backups, console, control, logs, players, schedules, stats, world
+from routers import backups, console, control, crashes, logs, players, schedules, stats, world
 from services import auth, db
 from services.backup import start_backup_scheduler, stop_backup_scheduler
 from services.db import init_db
@@ -181,6 +181,7 @@ app.include_router(stats.router)
 app.include_router(backups.router)
 app.include_router(control.router)
 app.include_router(schedules.router)
+app.include_router(crashes.router)
 
 
 def _already_running(host, port):

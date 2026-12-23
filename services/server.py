@@ -19,7 +19,7 @@ from config import (
     SERVER_STOP_TIMEOUT_SECONDS,
     START_BAT,
 )
-from services import db
+from services import crashwatch, db
 from services.rcon import RconError, execute_rcon, reset_connection
 
 # 백업 복원 중에는 서버 시작을 막는다 (services.backup에서 설정)
@@ -429,6 +429,7 @@ def auto_restart_watchdog():
         return
 
     db.log_event("server", "crash_detected", "process exited without a clean shutdown")
+    crashwatch.on_crash()  # 재시작 전에 로그를 읽어야 한다.
     if not enabled:
         _set(last_action="crash detected (auto restart off)", desired_running=False)
         return
@@ -442,6 +443,7 @@ def auto_restart_watchdog():
                    "자동 재시작을 멈췄습니다. 로그를 확인해 주세요.")
         _set(desired_running=False, last_error=message, last_action="crash loop detected")
         db.log_event("server", "crash_loop", message)
+        crashwatch.on_crash_loop(message)
         return
     _crash_times.append(now)
     try:

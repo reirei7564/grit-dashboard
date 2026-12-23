@@ -440,6 +440,86 @@ $('schedule-list').addEventListener('change', async event => {
   updateSchedules();
 });
 
+// ------------------------------------------------------------------ crash analyzer
+let crashKey = null;
+let crashAi = {enabled: false, reason: ''};
+
+function renderCrash(report) {
+  crashKey = report.fingerprint;
+  const fixes = report.fixes.length
+    ? `<div class="eyebrow">전에 통했던 방법</div>${report.fixes.map(f => `<div class="player"><span class="small">${escapeHtml(f.note)}</span><span class="muted small">${fmtTime(f.created_at)}</span></div>`).join('')}`
+    : '';
+  const suspects = report.suspects.length
+    ? report.suspects.map(s => `<div class="player"><span>${escapeHtml(s.name)} ${escapeHtml(s.version || '')}</span><span class="small muted">${escapeHtml(s.reasons.join(', '))}</span></div>`).join('')
+    : '<div class="muted small">설치된 플러그인과 일치하는 흔적이 없습니다.</div>';
+  $('crash-result').innerHTML = `
+    <div class="eyebrow">${escapeHtml(report.title)} · ${report.seen_count}회</div>
+    ${fixes}
+    ${report.advice ? `<p class="panel-note">${escapeHtml(report.advice)}</p>` : ''}
+    <div class="eyebrow">원인 후보 플러그인</div>${suspects}
+    <div class="eyebrow">핵심 로그 (가림 처리됨)</div><pre class="crash-excerpt">${escapeHtml(report.excerpt)}</pre>
+    ${report.ai_summary ? `<div class="eyebrow">AI 설명</div><pre class="crash-excerpt">${escapeHtml(report.ai_summary)}</pre>` : ''}
+    <div class="toolbar">
+      <input id="crash-fix-note" type="text" maxlength="2000" placeholder="이 오류를 해결한 방법 기록">
+      <button class="action-btn" data-crash-action="fix">SAVE FIX</button>
+      <button class="action-btn" data-crash-action="ai" ${crashAi.enabled ? '' : `disabled title="${escapeHtml(crashAi.reason)}"`}>ASK AI</button>
+    </div>`;
+}
+
+async function updateCrashes() {
+  try {
+    const data = await api('/api/crashes');
+    crashAi = data.ai;
+    $('discord-test').disabled = !data.discord_configured;
+    $('crash-status').textContent = `AI ${data.ai.enabled ? 'ON' : 'OFF'} · DISCORD ${data.discord_configured ? 'ON' : 'OFF'}`;
+    const selected = $('crash-source').value;
+    $('crash-source').innerHTML = ['latest', ...data.files].map(f => `<option value="${escapeHtml(f)}">${f === 'latest' ? 'logs/latest.log' : escapeHtml(f)}</option>`).join('');
+    if (['latest', ...data.files].includes(selected)) $('crash-source').value = selected;
+    $('crash-list').innerHTML = data.reports.length
+      ? data.reports.map(r => `<tr><td><span class="clickable" data-crash-open="${escapeHtml(r.fingerprint)}">${escapeHtml(r.title)}</span></td><td>${fmtTime(r.last_seen_at)}</td><td>${r.seen_count}</td><td>${r.fix_count}</td><td><button class="action-btn danger" data-crash-delete="${escapeHtml(r.fingerprint)}">DELETE</button></td></tr>`).join('')
+      : '<tr><td colspan="5" class="muted">No errors recorded yet.</td></tr>';
+  } catch (error) { $('crash-list').innerHTML = `<tr><td colspan="5" class="muted">${escapeHtml(error.message)}</td></tr>`; }
+}
+
+$('crash-analyze').addEventListener('click', async () => {
+  try {
+    const text = $('crash-text').value;
+    renderCrash(await api('/api/crashes/analyze', {method:'POST', json:{source:$('crash-source').value, text: text.trim() ? text : null}}));
+    updateCrashes();
+  } catch (error) { $('crash-result').innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; }
+});
+$('discord-test').addEventListener('click', async () => {
+  try { await api('/api/crashes/discord-test', {method:'POST'}); alert('디스코드로 테스트 알림을 보냈습니다.'); }
+  catch (error) { alert(error.message); }
+});
+$('crash-result').addEventListener('click', async event => {
+  const button = event.target.closest('[data-crash-action]'); if (!button || !crashKey) return;
+  const base = `/api/crashes/${encodeURIComponent(crashKey)}`;
+  try {
+    if (button.dataset.crashAction === 'fix') {
+      renderCrash(await api(`${base}/fixes`, {method:'POST', json:{note:$('crash-fix-note').value}}));
+    } else {
+      const preview = await api(`${base}/ai-preview`);
+      if (!confirm(`아래 내용을 Anthropic API로 보냅니다 (요금 발생). 계속할까요?\n\n${preview.prompt.slice(0, 1500)}`)) return;
+      button.disabled = true; button.textContent = 'ASKING...';
+      renderCrash(await api(`${base}/ai`, {method:'POST'}));
+    }
+    updateCrashes();
+  } catch (error) { alert(error.message); button.disabled = false; button.textContent = button.dataset.crashAction === 'fix' ? 'SAVE FIX' : 'ASK AI'; }
+});
+$('crash-list').addEventListener('click', async event => {
+  const open = event.target.closest('[data-crash-open]');
+  const remove = event.target.closest('[data-crash-delete]');
+  try {
+    if (open) renderCrash(await api(`/api/crashes/${encodeURIComponent(open.dataset.crashOpen)}`));
+    if (remove && confirm('이 오류 기록과 해결 방법을 삭제할까요?')) {
+      await api(`/api/crashes/${encodeURIComponent(remove.dataset.crashDelete)}`, {method:'DELETE'});
+      $('crash-result').innerHTML = '';
+      updateCrashes();
+    }
+  } catch (error) { alert(error.message); }
+});
+
 // ------------------------------------------------------------------ events
 async function updateEvents() {
   try {
@@ -488,7 +568,7 @@ $('refresh-world').addEventListener('click', updateWorld);
 (async () => {
   try { if (!(await initAuth())) return; } catch { setConnection(false, 'auth check failed'); return; }
   updateDashboard(); updateServerLogs(); updateStats(); updateWorld(); updateBackups(); updateAnalytics(); updateControl();
-  updateMetricsHistory(); updateSchedules(); updateEvents(); updateSessions(); loadAllowedCommands();
+  updateMetricsHistory(); updateSchedules(); updateEvents(); updateSessions(); loadAllowedCommands(); updateCrashes();
   setInterval(updateDashboard, 5000);
   setInterval(updateServerLogs, 2000);
   setInterval(updateStats, 3000);
@@ -498,4 +578,5 @@ $('refresh-world').addEventListener('click', updateWorld);
   setInterval(updateBackups, 30000);
   setInterval(updateSchedules, 15000);
   setInterval(updateEvents, 15000);
+  setInterval(updateCrashes, 30000);
 })();

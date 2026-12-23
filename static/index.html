@@ -20,6 +20,7 @@
   <button data-target="players-panel">PLAYERS</button>
   <button data-target="console-panel">CONSOLE</button>
   <button data-target="stats-panel">STATS</button>
+  <button data-target="crash-panel">CRASHES</button>
   <button data-target="backups-panel">BACKUPS</button>
   <button data-target="analytics-panel">ANALYTICS</button>
   <button data-target="control-panel">CONTROL</button>
@@ -71,6 +72,19 @@
   <div class="chart-wrap"><canvas id="metrics-chart" width="1000" height="220"></canvas><div class="legend"><span>■ CPU %</span><span>■ MEMORY %</span></div></div>
   <div class="chart-wrap" style="margin-top:10px"><canvas id="tps-chart" width="1000" height="180"></canvas><div class="legend"><span class="l-tps">■ TPS (0–20)</span><span class="l-players">■ PLAYERS</span></div></div>
   <div class="panel-note" id="stats-updated">History collection starts automatically; first samples may take about one minute.</div>
+</div></section>
+
+<section class="panel" id="crash-panel"><div class="panel-heading">CRASH ANALYZER <span class="badge" id="crash-status">LOCAL</span></div><div class="panel-content">
+  <div class="toolbar">
+    <select id="crash-source"><option value="latest">logs/latest.log</option></select>
+    <button class="action-btn admin" id="crash-analyze">ANALYZE</button>
+    <button class="action-btn" id="discord-test" disabled>DISCORD TEST</button>
+  </div>
+  <textarea id="crash-text" rows="4" placeholder="다른 로그를 붙여 넣으면 파일 대신 이 내용을 분석합니다."></textarea>
+  <p class="panel-note" id="crash-note">IP, 닉네임, 비밀번호를 가린 결과만 저장합니다. 자동 가리기는 완벽하지 않으니 공유 전에 확인하세요.</p>
+  <div id="crash-result"></div>
+  <div class="eyebrow">ERROR HISTORY</div>
+  <table><thead><tr><th>ERROR</th><th>LAST SEEN</th><th>COUNT</th><th>FIXES</th><th></th></tr></thead><tbody id="crash-list"></tbody></table>
 </div></section>
 
 <section class="panel" id="backups-panel"><div class="panel-heading">WORLD BACKUPS <span class="badge" id="backup-schedule">DAILY</span></div><div class="panel-content">

@@ -2,3 +2,5 @@ fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
 python-dotenv>=1.0.1
 psutil>=6.0.0
+# 선택 기능(AI 크래시 설명). 기본은 꺼져 있다.
+anthropic>=1.0

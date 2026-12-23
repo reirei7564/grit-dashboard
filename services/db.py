@@ -120,6 +120,28 @@ def init_db():
             ip TEXT,
             user_agent TEXT
         );
+
+        CREATE TABLE IF NOT EXISTS crash_reports (
+            fingerprint TEXT PRIMARY KEY,
+            created_at TEXT NOT NULL,
+            last_seen_at TEXT NOT NULL,
+            seen_count INTEGER NOT NULL,
+            source TEXT NOT NULL,
+            title TEXT NOT NULL,
+            excerpt TEXT NOT NULL,
+            rule_id TEXT,
+            advice TEXT,
+            suspects TEXT,
+            ai_summary TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS crash_fixes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            fingerprint TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            note TEXT NOT NULL
+        );
         """)
         # 기존 DB 마이그레이션 (열 추가만 하므로 데이터 손실 없음)
         metric_cols = _columns(conn, "metrics")

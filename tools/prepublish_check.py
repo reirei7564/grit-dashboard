@@ -42,7 +42,7 @@ TOKEN_PATTERNS = [
     (re.compile(r"AKIA[0-9A-Z]{16}"), "AWS 액세스 키"),
     (re.compile(r"https://discord(app)?\.com/api/webhooks/\d+/[\w-]+"), "Discord 웹훅"),
 ]
-SECRET_KEY_HINT = re.compile(r"PASSWORD|SECRET|TOKEN|KEY", re.IGNORECASE)
+SECRET_KEY_HINT = re.compile(r"PASSWORD|SECRET|TOKEN|KEY|WEBHOOK", re.IGNORECASE)
 PLACEHOLDER = re.compile(r"^(|PUT_.*|CHANGE_?ME.*|your[_-].*|example.*|<.*>)$", re.IGNORECASE)
 
 

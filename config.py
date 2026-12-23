@@ -70,5 +70,10 @@ LOGIN_MAX_FAILURES = _int("LOGIN_MAX_FAILURES", 5, 1, 100)
 LOGIN_LOCK_MINUTES = _int("LOGIN_LOCK_MINUTES", 5, 1, 1440)
 ENABLE_API_DOCS = _bool("ENABLE_API_DOCS", False)
 
+# 크래시 분석의 외부 전송 기능. 둘 다 설정하지 않으면 아무것도 밖으로 나가지 않는다.
+AI_ANALYSIS_ENABLED = _bool("AI_ANALYSIS_ENABLED", False)
+AI_MODEL = os.getenv("AI_MODEL", "claude-opus-5-6")
+DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
+
 # 테스트에서 백그라운드 스레드(모니터링, 스케줄러)를 끄기 위한 스위치
 BACKGROUND_TASKS = _bool("GRIT_BACKGROUND_TASKS", True)
