@@ -79,6 +79,8 @@ def env_secrets():
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     files = candidate_files()
     secrets = env_secrets()
     problems = []

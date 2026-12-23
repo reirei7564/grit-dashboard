@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # Windows 러너의 기본 콘솔 인코딩(cp1252)으로는 한글 출력이 실패한다.
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+
 jobs:
   test:
     # 서버 제어 코드가 Windows 전용이므로 Windows에서 실행
