@@ -1,0 +1,16 @@
+# 기본: 텍스트 파일은 저장소에 LF로 저장
+* text=auto eol=lf
+
+# Windows 배치 파일은 CRLF가 아니면 cmd에서 오동작할 수 있다.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 바이너리
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.db binary
+*.jar binary

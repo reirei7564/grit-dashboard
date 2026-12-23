@@ -1,0 +1,79 @@
+# GRIT .gitignore
+# 원칙: 비밀 값, 개인 데이터, 서버/월드 파일은 절대 커밋하지 않는다.
+# 새 파일을 추가하기 전 `python tools/prepublish_check.py` 로 확인.
+
+# 비밀 값 / 환경 설정 (예시 파일만 허용)
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+
+# 런타임 데이터 (DB, 세션, 감사 로그 포함)
+data/*
+!data/.gitkeep
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# 백업 / 월드 / 서버 파일
+backups/*
+!backups/.gitkeep
+*.zip
+*.partial
+*.tar
+*.tar.gz
+*.7z
+world/
+world_nether/
+world_the_end/
+.grit-restore-tmp/
+.grit-restore-old/
+# 서버 폴더를 프로젝트 안에 두는 경우 대비
+server/
+*.jar
+
+# 로그
+logs/
+*.log
+*.log.gz
+
+# Python / 가상환경
+.venv/
+.venv-*/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# 편집기 / OS
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code 로컬 설정
+.claude/settings.local.json

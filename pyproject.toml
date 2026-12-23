@@ -1,0 +1,26 @@
+[project]
+name = "grit"
+version = "0.1.0"
+description = "Self-hosted web dashboard for a Paper Minecraft server"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = [".venv*", "reference"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# venv 전환 코드가 import보다 먼저 실행되어야 한다.
+"main.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "routers", "services"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
