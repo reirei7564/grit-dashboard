@@ -9,7 +9,6 @@
 **공개 이슈에 취약점을 올리지 마세요.**
 
 GitHub 저장소의 **Security → Report a vulnerability**(Private vulnerability reporting)로 비공개 신고해 주세요.
-<!-- 저장소 공개 후 Settings → Code security → Private vulnerability reporting 을 켜야 합니다. -->
 
 신고에 포함해 주시면 좋은 내용:
 - 영향을 받는 기능이나 엔드포인트
